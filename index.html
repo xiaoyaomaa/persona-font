@@ -1,8 +1,18 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="negative">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// Apply the background from a shared composition before the first paint.
+{
+  const hash=location.hash.slice(1), params=new URLSearchParams(hash)
+  const compactLight=/^[0-5]{7}-\d{1,3}-\d{2,3}-\d{1,2}-0$/.test(hash)
+  if(compactLight||(params.get('v')==='2'&&params.has('text')&&params.get('b')==='0')){
+    document.documentElement.classList.remove('negative')
+  }
+}
+</script>
 <title data-en="PERSONA.FONT — Circle Type Editor">PERSONA.FONT — 圆形字排版</title>
 <style>
 *{box-sizing:border-box}
@@ -51,8 +61,12 @@ button#theme{display:flex;gap:7px;align-items:center}
 #focus,#exit{width:36px;height:36px;display:grid;place-items:center;flex:none}
 #focus svg,#exit svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5}
 #focus:hover,#exit:hover{background:var(--sel)}
-.preview-footer{margin-top:12px;align-items:baseline}
-#circles{margin-left:auto;font:italic 18px/1 "Times New Roman",Times,serif;white-space:nowrap;color:var(--ink)}
+.preview-footer{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.preview-footer #status{white-space:normal}
+.metrics{grid-column:2;display:flex;align-items:center;gap:clamp(8px,1.1vw,18px);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.metric{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.metric svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--hint)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 #work{display:grid;grid-template-columns:1.23fr 1fr;gap:6.3vw;padding-bottom:2.5vw}
 section.panel{border-top:1px solid var(--ink);padding-top:13px}
 .panel h2{font-size:15px;display:flex;align-items:baseline;gap:12px}
@@ -99,7 +113,7 @@ details[open] summary:after{content:"−"}
 #wall .row{margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:9px}
 #wall i{font:italic 19px/1 Times,serif}
 #wall button:hover .row{border-color:var(--ink)}
-footer{min-height:57px;border-top:1px solid var(--line);color:var(--hint);font-size:12px}
+footer{min-height:57px;border-top:1px solid var(--line);color:var(--hint);font-size:12px;justify-content:flex-start;flex-wrap:wrap;gap:4px 18px;padding-block:12px}
 #toast{opacity:0;position:fixed;left:50%;bottom:16px;transform:translate(-50%,8px);padding:10px 16px;background:var(--ink);color:var(--bg);pointer-events:none;transition:opacity .18s,transform .18s;max-width:92vw;white-space:nowrap;z-index:3}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.focus header,body.focus #composer,body.focus #work,body.focus #seeall,body.focus footer,body.focus .stat,body.focus #targets{display:none}
@@ -134,12 +148,12 @@ body.focus #exit{display:grid}
  .controls,.controls.playback{grid-template-columns:56px 1fr 56px}
  #wall{grid-template-columns:1fr}footer{font-size:11px}
  .mark{padding:10px 13px;margin:14px 0}#identity{gap:8px}
- #circles,.italic,#identity i{font-size:17px}
+ .italic,#identity i{font-size:17px}
  .preview-footer{margin-top:6px}
- #theme{font-size:0;gap:0!important}
+ button#theme{gap:4px}
  #work{gap:21px}#seeall summary{gap:9px}section.panel{padding-top:10px}
 }
-@media(max-width:375px){footer{flex-direction:column;justify-content:center;gap:4px;padding-block:10px}:root{--pad:3vw}.brand svg{display:none}nav{gap:10px}.panel h2 i{display:none}.rowname,.colname{font-size:11px}}
+@media(max-width:375px){footer{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding-block:10px}:root{--pad:3vw}.brand svg{display:none}nav{gap:10px}.panel h2 i{display:none}.rowname,.colname{font-size:11px}}
 @media(min-width:871px) and (min-aspect-ratio:16/10){
  header{min-height:54px}.stage{padding:1.05vw 0 .55vw}#painting{min-height:19.7vw;margin:.48vw 0}
  section.panel{padding-top:10px}.cell{height:min(5vw,8.6vh);padding:5px 2px;min-height:47px}
@@ -338,7 +352,7 @@ html[lang=en] .brand{flex:none}
     <path d="M1.25 10h17.5"/>
    </svg><span>EN</span>
   </button>
-  <button id="theme" aria-label="反白" aria-pressed="false">反白</button>
+  <button id="theme" aria-label="切换为白底黑字">白</button>
   <button id="export-toggle" class="download" aria-expanded="false" aria-controls="export-panel"><span data-en="Export">导出</span></button>
   <div id="export-panel" role="group" aria-labelledby="export-toggle" hidden>
    <div id="export-formats">
@@ -434,11 +448,19 @@ html[lang=en] .brand{flex:none}
    </div>
    <button id="empty" hidden data-en="Enter text or symbols">输入文字或符号</button>
   </div>
-  <div class="stat preview-footer"><p id="status" data-en="Click a character to change its style">点击单字切换风格</p><i id="circles">100 circles</i></div>
+  <div class="stat preview-footer">
+   <p id="status" data-en="Click a character to change its style">点击单字切换风格</p>
+   <div class="metrics">
+    <span class="metric" aria-hidden="true" title="字符数" data-en-title="Characters"><svg viewBox="0 0 16 16"><path d="M2.5 13 7.5 3h1l5 10M5 9h6"/></svg><span id="characters">7</span></span>
+    <span class="metric" aria-hidden="true" title="行数" data-en-title="Lines"><svg viewBox="0 0 16 16"><path d="M2 3.5h12M2 8h8M2 12.5h10"/></svg><span id="lines">1</span></span>
+    <span class="metric" aria-hidden="true" title="圆圈数量" data-en-title="Circles"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/></svg><span id="circles">100</span></span>
+    <span id="count" class="sr-only">7 个字符 · 1 行 · 100 个圆</span>
+   </div>
+  </div>
  </section>
  <div id="work">
   <section class="panel" aria-label="整行笔法" data-en-label="Styles for all characters">
-   <div class="row"><h2><i class="italic">I.</i> <span data-en="Style selection">风格切换</span></h2><p class="hint" data-en="Click to apply to all text">点选应用到所有文字</p></div>
+   <div class="row"><h2><i class="italic">I.</i> <span data-en="Styles">风格</span></h2><p class="hint" data-en="Click to Apply">点击应用</p></div>
    <div id="choices"></div>
   </section>
   <section class="panel" aria-label="混排和调整" data-en-label="Mix and adjust">
@@ -460,15 +482,18 @@ html[lang=en] .brand{flex:none}
    <div class="controls" id="leading-control" hidden><label for="leading" data-en="Leading">行距</label><input id="leading" type="range" min="0" max="300" value="62"><output for="leading" id="linevalue"></output></div>
    <div class="hint spacing-note">
     <span id="gap-help" data-en="Below −60, neighboring circles can overlap.">字距小于 −60 时，相邻字符的圆可以重叠。</span>
-    <button id="join" title="全部切换为外缘，字距设为 −90" data-en-title="Apply Outline to all characters and set tracking to −90">
-     <svg viewBox="0 0 26 16" aria-hidden="true"><path d="M13 4.4a6.9 6.9 0 1 0 0 7.2a6.9 6.9 0 1 0 0-7.2Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span data-en="Join outlines">外缘连字</span>
+    <button id="join" title="全部切换为轮廓，字距设为 −90" data-en-title="Apply Outline to all characters and set tracking to −90">
+     <svg viewBox="0 0 26 16" aria-hidden="true"><path d="M13 4.4a6.9 6.9 0 1 0 0 7.2a6.9 6.9 0 1 0 0-7.2Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span data-en="Join outlines">轮廓连字</span>
     </button>
    </div>
   </section>
  </div>
- <details id="seeall"><summary><i class="italic">III.</i> <span data-en="Six styles, one layout">同一排列的六种笔法</span><span class="hint long" data-en="Select a style to apply it">点选整行应用</span></summary><div id="wall"></div></details>
+ <details id="seeall"><summary><i class="italic">III.</i> <span data-en="Layout View">排列视图</span><span class="hint" data-en="Click to Apply">点击应用</span></summary><div id="wall"></div></details>
 </main>
-<footer><span>PERSONA　/　XIAOYAOMA</span><span id="count">100 circles　·　7 letters</span></footer>
+<footer>
+ <span>© 2026 XIAOYAOMA · PERSONA.FONT</span>
+ <a href="mailto:xiaoyaomaaa@outlook.com" data-en="Usage &amp; licensing enquiries ↗">使用与授权咨询 ↗</a>
+</footer>
 <button id="exit" aria-label="退出全屏预览" title="退出全屏预览" data-en-label="Exit fullscreen preview" data-en-title="Exit fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"/></svg></button>
 <div id="rendering" role="group" aria-label="动画导出进度" data-en-label="Animation export progress" hidden>
  <span id="progress-label">正在生成 GIF</span><progress id="gif-progress" value="0" max="100" aria-label="生成进度" data-en-label="Export progress"></progress>
@@ -532,8 +557,9 @@ const RingTitle = (function(geometry){
  const tau=2*PI, f=n=>Math.round(n*10000)/10000
  const xy=(x,y)=>f(x)+' '+f(y), pt=(x,y,r,a)=>xy(x+r*cos(a),y+r*sin(a))
  const ink='#090909',paper='#ffffff', letters='PERSONA'
- const modes=['等粗','偏心','虚实','积线','相交','外缘']
- const labels=['Uniform','Eccentric','Contrast','Density','Intersection','Outline']
+ const modes=['同心','偏心','虚实','积线','相交','轮廓']
+ const styleFileNames=['Uniform','Eccentric','Contrast','Density','Intersection','Outline']
+ const labels=['Concentric',...styleFileNames.slice(1)]
  const layouts=['等距','交错','变径','游移']
  const stroke=(d,w,op=1,c=ink)=>'<path fill="none" stroke="'+c+'" stroke-width="'+f(w)+'"'+(op===1?'':' stroke-opacity="'+f(op)+'"')+' d="'+d+'"/>'
  const fill=(d,c=ink)=>'<path fill="'+c+'" fill-rule="evenodd" d="'+d+'"/>'
@@ -740,7 +766,7 @@ const RingTitle = (function(geometry){
   const {width,d}=line({...opts,ids:true}),k=64
   return wrap((width+.44)*k,6.64*k,group(.22*k,.82*k,k,d))
  }
- return {paper,ink,f,group,wrap,rect,repeat,disc,circle,fill,stroke,modes,labels,layouts,locations,exposed,outline,glyph,line,file}
+ return {paper,ink,f,group,wrap,rect,repeat,disc,circle,fill,stroke,modes,labels,styleFileNames,layouts,locations,exposed,outline,glyph,line,file}
 })(typeof module!=='undefined'?require('./centres.js'):Centres)
 if(typeof module!=='undefined')module.exports=RingTitle
 
@@ -2029,7 +2055,7 @@ if(typeof module!=='undefined') module.exports=Specimen
 // Editing state is indexed by drawn characters. Whitespace does not consume a brush.
 const TitleSession = ((C,S)=>{
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
-  const base={row:0,w:100,gap:0,negative:false,align:'center',leading:62,wrap:true,kind:'0'}
+  const base={row:0,w:100,gap:0,negative:true,align:'center',leading:62,wrap:true,kind:'0'}
   const weight={min:10,max:145}
   const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
   const pattern=(kind,n)=>{
@@ -2126,7 +2152,7 @@ const TitleSession = ((C,S)=>{
       const doc=C.parse(p.get('text')), seq=p.get('s')||''
       const kind=/^[0-5AB]$/.test(p.get('p'))?p.get('p'):'0'
       Object.assign(state,base,{doc,kind,row:read('l',0,300,0)/100,w:read('w',weight.min,weight.max,100),
-        gap:read('g',C.spacing.min,C.spacing.max,0),leading:read('h',0,300,62),negative:p.get('b')==='1',
+        gap:read('g',C.spacing.min,C.spacing.max,0),leading:read('h',0,300,62),negative:p.get('b')!=='0',
         align:['left','center','right'].includes(p.get('a'))?p.get('a'):'center',wrap:p.get('wrap')!=='0'})
       stamp(kind)
       if(seq.length===length()&&/^[0-5]+$/.test(seq)){
@@ -2516,7 +2542,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
     }
     cols.forEach((b,i)=>{
       const name=modeName(i)
-      caption(b,name,['Even','Off-axis','Tone','Lines','Cross','Edge'][i])
+      caption(b,name,['Rings','Off-axis','Tone','Lines','Cross','Outline'][i])
       b.title=t('保留排列，全部改为'+name,'Apply '+name+' and keep the layout')
     })
     rows.forEach((b,i)=>{
@@ -2716,11 +2742,13 @@ const TitleDownloads=((T,C,G,Animation)=>{
     $('paragraph').querySelectorAll('button').forEach(b=>pressed(b,b.dataset.align===s.align))
     cols.forEach((b,m)=>b.classList.toggle('active',same&&ix===m))
     $('play').textContent=playing?t('暂停','Pause'):t('播放','Play')
-    pressed($('theme'),s.negative);$('theme').textContent=s.negative?t('白底','Light'):t('反白','Dark')
-    $('theme').title=s.negative?t('切到白底黑字','Switch to black on white'):t('反白，切到黑底白字','Switch to white on black')
+    $('theme').textContent=s.negative?t('白','White'):t('黑','Black')
+    $('theme').title=s.negative?t('切换为白底黑字','Switch to black on white'):t('切换为黑底白字','Switch to white on black')
     $('theme').setAttribute('aria-label',$('theme').title)
     document.documentElement.classList.toggle('negative',s.negative)
-    $('circles').textContent=plural(s.doc.total,'circle')
+    $('characters').textContent=s.doc.visible.length
+    $('lines').textContent=page.rows.length
+    $('circles').textContent=s.doc.total
     $('count').textContent=t(s.doc.visible.length+' 个字符　·　'+page.rows.length+' 行　·　'+s.doc.total+' 个圆',
       [plural(s.doc.visible.length,'character'),plural(page.rows.length,'line'),plural(s.doc.total,'circle')].join(' · '))
     $('restore').hidden=field.value===A.seedWord
@@ -2864,7 +2892,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
   const basename=()=>{
     const clean=s.doc.text.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/gu,'-').replace(/^[.\s-]+|[.\s-]+$/gu,'')
     const title=Array.from(clean).slice(0,32).join('')||'Circles'
-    const preset=/^[0-5]$/.test(s.kind)?T.labels[Number(s.kind)]:'mix'+s.seq.slice(0,12).map(v=>v+1).join('')
+    const preset=/^[0-5]$/.test(s.kind)?T.styleFileNames[Number(s.kind)]:'mix'+s.seq.slice(0,12).map(v=>v+1).join('')
     const place=Number.isInteger(s.row)?layouts[s.row]:'step'+Math.round(s.row*100)
     return title+'-'+place+'-'+preset+(s.w===100?'':'-w'+s.w)+(s.gap===0?'':'-s'+s.gap)
   }
