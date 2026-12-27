@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-en="PERSONA — Circle Type Editor">PERSONA — 圆形字排版</title>
+<title data-en="PERSONA.FONT — Circle Type Editor">PERSONA.FONT — 圆形字排版</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#fff;--ink:#090909;--hint:#545454;--line:#bdbdbd;--sel:#f1f1f1;--pad:3.45vw;--base:14px}
@@ -21,7 +21,7 @@ main,header,footer{padding:0 var(--pad)}
 header,nav,.brand,.row,.controls,.stat,footer,.play{display:flex;align-items:center;justify-content:space-between;gap:18px}
 header{min-height:66px;border-bottom:1px solid var(--ink);position:relative;z-index:4}
 .brand{gap:11px;font-size:18px;letter-spacing:-.025em}
-.brand i,.italic{font:italic 21px/1 "Times New Roman",Times,serif}
+.italic{font:italic 21px/1 "Times New Roman",Times,serif}
 .brand svg{width:32px}
 nav{gap:1.9vw}button.download{background:var(--ink);color:var(--bg);padding:8px 16px}
 button#theme{display:flex;gap:7px;align-items:center}
@@ -48,7 +48,11 @@ button#theme{display:flex;gap:7px;align-items:center}
 .hit.near-left:after{left:0;transform:none}
 .hit.near-right:after{left:auto;right:0;transform:none}
 .hit:hover:after,.hit:focus-visible:after{visibility:visible}
-#status{display:flex;align-items:center;gap:12px}
+#focus,#exit{width:36px;height:36px;display:grid;place-items:center;flex:none}
+#focus svg,#exit svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5}
+#focus:hover,#exit:hover{background:var(--sel)}
+.preview-footer{margin-top:12px;align-items:baseline}
+#circles{margin-left:auto;font:italic 18px/1 "Times New Roman",Times,serif;white-space:nowrap;color:var(--ink)}
 #work{display:grid;grid-template-columns:1.23fr 1fr;gap:6.3vw;padding-bottom:2.5vw}
 section.panel{border-top:1px solid var(--ink);padding-top:13px}
 .panel h2{font-size:15px;display:flex;align-items:baseline;gap:12px}
@@ -102,8 +106,8 @@ body.focus header,body.focus #composer,body.focus #work,body.focus #seeall,body.
 body.focus .stage{padding:0;height:100dvh;display:flex;align-items:center}
 body.focus #painting{width:100%;margin:0;min-height:0}
 body.focus #paper{--max-h:85dvh}
-#exit{display:none;position:fixed;bottom:25px;right:var(--pad);font-size:14px;padding:10px;background:var(--bg)}
-body.focus #exit{display:block}
+#exit{display:none;position:fixed;top:16px;right:var(--pad);background:var(--bg)}
+body.focus #exit{display:grid}
 @media(min-width:1850px){#work{grid-template-columns:1.12fr 1fr;gap:8vw}.controls{padding:21px 0}#choices{margin-top:24px;row-gap:8px}.mark{margin:28px 0;padding-block:15px}}
 @media(max-width:1080px){#work{gap:4vw}.hint,.stat{font-size:12px}.panel h2{font-size:14px}.mark{padding-block:10px}.controls{padding:13px 0}.cell{height:61px}.controls,.controls.playback{gap:12px}.row{gap:8px}#choices{grid-template-columns:36px repeat(6,1fr);column-gap:3px}}
 @media(max-width:870px){
@@ -116,7 +120,7 @@ body.focus #exit{display:block}
 }
 @media(max-width:620px){
  :root{--pad:4vw;--base:13px}
- .brand i,.top-subtitle,.long{display:none}
+ .top-subtitle,.long{display:none}
  .brand{font-size:15px;gap:5px}.brand svg{width:25px}
  nav{gap:15px}header{gap:12px;min-height:54px}
  .stat,.hint{font-size:12px}button.download{padding:6px 9px}
@@ -130,7 +134,8 @@ body.focus #exit{display:block}
  .controls,.controls.playback{grid-template-columns:56px 1fr 56px}
  #wall{grid-template-columns:1fr}footer{font-size:11px}
  .mark{padding:10px 13px;margin:14px 0}#identity{gap:8px}
- #status{gap:8px}.italic,#identity i{font-size:17px}
+ #circles,.italic,#identity i{font-size:17px}
+ .preview-footer{margin-top:6px}
  #theme{font-size:0;gap:0!important}
  #work{gap:21px}#seeall summary{gap:9px}section.panel{padding-top:10px}
 }
@@ -243,10 +248,15 @@ body.focus #exit{z-index:4}
  #status{font-size:11px}.panel .hint{font-size:11px}
 }
 nav>button{white-space:nowrap;flex:none}
-.format{display:flex;align-items:center;gap:7px;min-height:34px}
-.format::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
-.format[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-#export-panel{position:absolute;right:var(--pad);top:calc(100% - 1px);background:var(--bg);color:var(--ink);width:min(310px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - 80px);overflow-y:auto;border:1px solid var(--ink);font-size:13px;padding:0 15px}
+#export-toggle{display:flex;align-items:center;justify-content:center;gap:12px;min-height:34px}
+#export-toggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+#export-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#export-formats{padding-block:2px}
+.export-choice{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:45px;font-size:15px;text-align:left}
+.export-choice+.export-choice{border-top:1px solid var(--line)}
+.export-choice [aria-hidden]{font-size:20px;font-weight:400}
+#export-back{padding:5px 2px;font-size:18px}
+#export-panel{position:absolute;right:var(--pad);top:calc(100% - 1px);background:var(--bg);color:var(--ink);width:min(310px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--ink);font-size:13px;padding:0 15px}
 .export-head,.gif-row,.export-option,#rendering{display:flex;align-items:center;gap:12px}
 .export-head{min-height:51px;border-bottom:1px solid var(--ink)}
 #export-format{font:italic 21px/1 Times,serif}
@@ -277,10 +287,10 @@ html[lang=en] #gif-mode button{width:83.5px}
 #rendering progress::-moz-progress-bar{background:var(--ink)}
 #progress-value{font:12px Menlo,monospace;text-align:right;min-width:4ch}
 #rendering:not([hidden])~#toast{bottom:74px}
-@media(min-width:621px) and (max-width:800px){.brand i{display:none}nav{gap:2vw}}
-@media(max-width:540px){nav{gap:12px}.format{gap:5px}.format::after{width:5px;height:5px}}
+@media(min-width:621px) and (max-width:800px){nav{gap:2vw}}
+@media(max-width:540px){nav{gap:12px}}
 @media(max-width:400px){header{gap:7px}nav{gap:10px}button.download{padding:6px}.brand{font-size:14px}}
-@media(max-width:360px){nav{gap:9px}#focus .view-name{display:none}}
+@media(max-width:360px){nav{gap:9px}}
 .colname .short,.rowname .short{display:none}
 html[lang=en] .panel{container-type:inline-size}
 html[lang=en] #choices{grid-template-columns:58px repeat(6,minmax(0,1fr))}
@@ -296,7 +306,6 @@ html[lang=en] .brand{flex:none}
  html[lang=en] .colname .full,html[lang=en] .rowname .full{display:none}
  html[lang=en] #choices{grid-template-columns:36px repeat(6,minmax(0,1fr))}
 }
-@media(max-width:935px){.brand i{display:none}}
 @media(max-width:700px){nav{gap:1.7vw}.brand{font-size:16px}nav .long{display:none}}
 @media(max-width:620px){
  #language svg{display:none}nav{gap:2.4vw}.brand{font-size:15px}
@@ -305,15 +314,14 @@ html[lang=en] .brand{flex:none}
  html[lang=en] .set-row{gap:10px}
  html[lang=en] .controls,html[lang=en] .controls.playback{grid-template-columns:60px 1fr 47px}
 }
-@media(max-width:475px){.brand{font-size:0;gap:0}.brand svg{display:block}nav{gap:2.55vw}}
-@media(max-width:419px){html[lang=en] #status{display:none}}
+@media(max-width:475px){.brand{font-size:15px;gap:6px}.brand svg{display:block}nav{gap:2.55vw}}
 @media(max-width:390px){
  html[lang=en] .set-row{justify-content:space-between;width:100%;gap:3px;font-size:11px}
  html[lang=en] .export-option{gap:6px;font-size:12px}
  .mix-action{gap:7px}.mix-action svg{width:16px}
 }
 @media(max-width:360px){
- nav{gap:2.35vw;font-size:12px}.format{gap:3px}
+ nav{gap:2.35vw;font-size:12px}
  .brand svg{width:21px}button.download{padding:6px 5px}
  html[lang=en] .colname,html[lang=en] .rowname{font-size:10px}
 }
@@ -322,7 +330,7 @@ html[lang=en] .brand{flex:none}
 </head>
 <body>
 <header>
- <h1 class="brand"><span id="seal"></span>PERSONA <i id="circles">100 circles</i></h1>
+ <h1 class="brand"><span id="seal" aria-hidden="true"></span>PERSONA.FONT</h1>
  <nav aria-label="预览与输出" data-en-label="Preview and export">
   <button id="language" lang="en" aria-label="Switch to English">
    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
@@ -330,14 +338,18 @@ html[lang=en] .brand{flex:none}
     <path d="M1.25 10h17.5"/>
    </svg><span>EN</span>
   </button>
-  <button id="focus" aria-label="单看标题" data-en-label="Preview title"><span data-en="Preview">单看</span><span data-en="" class="view-name">标题</span></button>
   <button id="theme" aria-label="反白" aria-pressed="false">反白</button>
-  <button id="png" class="format" aria-expanded="false" aria-controls="export-panel" title="下载静态 PNG，选择背景" data-en-title="Download a PNG with your choice of background">PNG</button>
-  <button id="gif" class="format" aria-expanded="false" aria-controls="export-panel" title="下载高清动图或微信表情，选择速度、留白和背景" data-en-title="Export a full-size GIF or a compact sticker with adjustable speed, margins and background">GIF</button>
-  <button id="video" class="format" aria-expanded="false" aria-controls="export-panel" title="下载视频，选择尺寸、速度和背景" data-en-title="Choose size, speed and background for a video" data-en="Video">视频</button>
-  <button id="svg" class="download" title="下载透明矢量字标" data-en-title="Download a transparent vector wordmark"><span class="long" data-en="Export ">导出 </span>SVG ↓</button>
-  <div id="export-panel" role="group" aria-labelledby="export-format" hidden>
+  <button id="export-toggle" class="download" aria-expanded="false" aria-controls="export-panel"><span data-en="Export">导出</span></button>
+  <div id="export-panel" role="group" aria-labelledby="export-toggle" hidden>
+   <div id="export-formats">
+    <button id="svg" class="export-choice" title="下载透明矢量图" data-en-title="Download transparent vector artwork">SVG <span aria-hidden="true">↓</span></button>
+    <button id="png" class="export-choice" aria-controls="export-details">PNG <span aria-hidden="true">›</span></button>
+    <button id="gif" class="export-choice" aria-controls="export-details">GIF <span aria-hidden="true">›</span></button>
+    <button id="video" class="export-choice" aria-controls="export-details"><span data-en="Video">视频</span><span aria-hidden="true">›</span></button>
+   </div>
+   <div id="export-details" role="group" aria-labelledby="export-format" hidden>
    <div class="export-head">
+    <button id="export-back" aria-label="返回格式列表" data-en-label="Back to formats">←</button>
     <i id="export-format">PNG</i><span id="export-meta"></span>
     <button id="export-close" aria-label="关闭导出选项" data-en-label="Close export options">×</button>
    </div>
@@ -377,6 +389,7 @@ html[lang=en] .brand{flex:none}
    <p id="gif-tip" hidden data-en="Loops back to the current layout. Choose black or white to preserve fine lines and shading in GIFs.">从当前排列开始往返循环。透明 GIF 的细线可能有颗粒感，选黑底或白底能保留灰度。</p>
    <p id="sticker-tip" hidden data-en="Large exports at 720 px. Light fits within 480 KB. WeChat sets the display size in chats.">大号长边为 720 px，轻量控制在 480 KB 以内。聊天中的显示尺寸由微信决定。</p>
    <p id="video-tip" hidden></p>
+   </div>
   </div>
  </nav>
 </header>
@@ -411,7 +424,7 @@ html[lang=en] .brand{flex:none}
  <section class="stage" aria-label="标题编辑" data-en-label="Edit title">
   <div class="stat">
    <h2 id="identity"><i id="number"></i><span id="current"></span></h2>
-   <p id="status"><span><span data-en="Tap a character to restyle it">点击单字换笔法</span><span class="long" data-en=". Shift + click to go back">，Shift + 点击回退</span></span></p>
+   <button id="focus" aria-label="全屏预览" title="全屏预览" data-en-label="Fullscreen preview" data-en-title="Fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg></button>
   </div>
   <div id="painting">
    <div id="paper">
@@ -421,6 +434,7 @@ html[lang=en] .brand{flex:none}
    </div>
    <button id="empty" hidden data-en="Enter text or symbols">输入文字或符号</button>
   </div>
+  <div class="stat preview-footer"><p id="status" data-en="Click a character to change its style">点击单字切换风格</p><i id="circles">100 circles</i></div>
  </section>
  <div id="work">
   <section class="panel" aria-label="整行笔法" data-en-label="Styles for all characters">
@@ -454,7 +468,7 @@ html[lang=en] .brand{flex:none}
  <details id="seeall"><summary><i class="italic">III.</i> <span data-en="Six styles, one layout">同一排列的六种笔法</span><span class="hint long" data-en="Select a style to apply it">点选整行应用</span></summary><div id="wall"></div></details>
 </main>
 <footer><span>PERSONA　/　XIAOYAOMA</span><span id="count">100 circles　·　7 letters</span></footer>
-<button id="exit" data-en="Exit preview ×">退出单看 ×</button>
+<button id="exit" aria-label="退出全屏预览" title="退出全屏预览" data-en-label="Exit fullscreen preview" data-en-title="Exit fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"/></svg></button>
 <div id="rendering" role="group" aria-label="动画导出进度" data-en-label="Animation export progress" hidden>
  <span id="progress-label">正在生成 GIF</span><progress id="gif-progress" value="0" max="100" aria-label="生成进度" data-en-label="Export progress"></progress>
  <span id="progress-value">0%</span><button id="gif-cancel" data-en="Cancel">取消</button>
@@ -2256,7 +2270,9 @@ const TitleDownloads=((T,C,G,Animation)=>{
     return Animation.render(job,progress,signal)
   }
   function attach({snapshot,stop,say}){
-    const panel=$('export-panel'),formats=[$('png'),$('gif'),$('video')]
+    const toggle=$('export-toggle'),panel=$('export-panel')
+    const choices=$('export-formats'),details=$('export-details')
+    const formats=[$('png'),$('gif'),$('video')]
     let current=null,enabled=false,saving=false,controller=null,size=1080,speed=1,margin='standard',active=null
     let preset='full',stickerSize='large'
     let caps={solid:'MP4',alpha:false}
@@ -2265,17 +2281,17 @@ const TitleDownloads=((T,C,G,Animation)=>{
       if(current==='video')info()
     })
     function close(restore=false){
-      if(!current)return
-      const trigger=$(current)
-      trigger.setAttribute('aria-expanded','false')
-      current=null;panel.hidden=true
-      if(restore)trigger.focus({preventScroll:true})
+      if(panel.hidden)return
+      toggle.setAttribute('aria-expanded','false')
+      current=null
+      panel.hidden=true
+      if(restore)toggle.focus({preventScroll:true})
     }
     function sync(canDownload=enabled,negative){
       enabled=canDownload
       $('png').disabled=!enabled||saving
       $('gif').disabled=$('video').disabled=!enabled||!!controller
-      $('svg').disabled=!enabled
+      toggle.disabled=$('svg').disabled=!enabled
       if(negative!==undefined)$('ink-label').textContent=inkName(negative)
       if(!enabled)close()
     }
@@ -2286,7 +2302,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
       $('animation-size').hidden=compact
       $('sticker-size').hidden=!compact
       $('gif-tip').hidden=!gif||compact;$('sticker-tip').hidden=!compact;$('video-tip').hidden=!video
-      $('export-format').textContent=video?'Video':current.toUpperCase()
+      $('export-format').textContent=video?t('视频','Video'):current.toUpperCase()
       const stickerDetail=stickerSize==='large'?G.sticker.largeEdge+' px':'≤ '+G.sticker.bytes/1000+' KB'
       const seconds=G.timeline(0,1,speed).seconds
       $('export-meta').textContent=video?seconds+t(' 秒 · ',' s · ')+CircleVideo.fps+t(' fps · 无声',' fps · Silent'):
@@ -2307,30 +2323,46 @@ const TitleDownloads=((T,C,G,Animation)=>{
       if(current)info()
       $('progress-label').textContent=active==='video'?t('正在生成视频','Rendering video'):t('正在生成 GIF','Rendering GIF')
     }
-    function open(button,keyboard){
-      close()
-      stop()
-      current=button.id
-      info()
-      button.setAttribute('aria-expanded','true')
-      panel.hidden=false
+    function showFormats(focusChoice=false){
+      const previous=current
+      current=null
+      choices.hidden=false
+      details.hidden=true
       panel.scrollTop=0
-      if(keyboard)panel.querySelector(current==='gif'?'[data-preset][aria-pressed=true]':current==='video'?'[data-size][aria-pressed=true]':'[data-bg]').focus()
+      if(focusChoice)$(previous||'svg').focus({preventScroll:true})
     }
-    for(const button of formats){
-      button.onclick=e=>current===button.id?close():open(button,e.detail===0)
-      button.onkeydown=e=>{
-        if(e.key==='ArrowDown'){e.preventDefault();open(button,true)}
+    function open(focusChoice){
+      stop()
+      toggle.setAttribute('aria-expanded','true')
+      panel.hidden=false
+      showFormats(focusChoice)
+    }
+    toggle.onclick=e=>panel.hidden?open(e.detail===0):close(true)
+    toggle.onkeydown=e=>{
+      if(e.key==='ArrowDown'){
+        e.preventDefault()
+        open(true)
       }
     }
+    for(const button of formats){
+      button.onclick=()=>{
+        current=button.id
+        choices.hidden=true
+        details.hidden=false
+        info()
+        panel.scrollTop=0
+        $('export-back').focus({preventScroll:true})
+      }
+    }
+    $('export-back').onclick=()=>showFormats(true)
     $('export-close').onclick=()=>close(true)
     for(const name of ['pointerdown','focusin']){
       document.addEventListener(name,e=>{
-        if(current&&!panel.contains(e.target)&&!formats.includes(e.target))close()
+        if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))close()
       })
     }
     document.addEventListener('keydown',e=>{
-      if(current&&e.key==='Escape'){
+      if(!panel.hidden&&e.key==='Escape'){
         e.preventDefault();e.stopPropagation();close(true)
       }
     },true)
@@ -2353,7 +2385,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
     }
     $('gif-cancel').onclick=()=>controller?.abort()
     $('svg').onclick=()=>{
-      close()
+      close(true)
       const job=prepare(snapshot(),'transparent')
       download(vector(job).blob,job.name+'.svg')
       say(t('已导出','Saved ')+background(job)+' SVG')
@@ -2601,6 +2633,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
       $('paper').classList.toggle('multiline',multi)
       document.body.classList.toggle('has-lines',multi)
       $('paragraph').hidden=$('leading-control').hidden=!multi||empty
+      $('status').hidden=empty
       $('focus').disabled=$('play').disabled=empty
       $('mix').disabled=empty
       downloads.sync(!empty&&!s.doc.missing.length,s.negative)
@@ -2721,6 +2754,19 @@ const TitleDownloads=((T,C,G,Animation)=>{
     if(on){window.scrollTo(0,0);$('exit').focus({preventScroll:true})}
     else $('focus').focus({preventScroll:true})
   }
+  function enterPreview(){
+    focusMode(true)
+    if(document.fullscreenEnabled){
+      document.documentElement.requestFullscreen().catch(()=>{})
+    }
+  }
+  function leavePreview(){
+    focusMode(false)
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement&&document.body.classList.contains('focus'))focusMode(false)
+  })
 
   function fitField(){
     const top=field.scrollTop
@@ -2827,12 +2873,12 @@ const TitleDownloads=((T,C,G,Animation)=>{
   }})
   click('reset',()=>{stop();editor.reset();render()})
   click('theme',()=>{s.negative=!s.negative;render()})
-  click('focus',()=>focusMode(true));click('exit',()=>focusMode(false))
+  click('focus',enterPreview);click('exit',leavePreview)
   click('play',togglePlay)
   document.addEventListener('keydown',e=>{
     if(composing||e.isComposing)return
     if(document.body.classList.contains('focus')){
-      if(e.key==='Escape'){e.preventDefault();focusMode(false)}
+      if(e.key==='Escape'){e.preventDefault();leavePreview()}
       if(e.key===' '){e.preventDefault();togglePlay()}
       return
     }
