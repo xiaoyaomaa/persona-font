@@ -61,6 +61,8 @@ button#theme{display:flex;gap:7px;align-items:center}
 #focus,#exit{width:36px;height:36px;display:grid;place-items:center;flex:none}
 #focus svg,#exit svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5}
 #focus:hover,#exit:hover{background:var(--sel)}
+.preview-actions{display:flex;align-items:center;gap:12px;flex:none}
+.preview-actions #reset{color:var(--ink);font-size:var(--base)}
 .preview-footer{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
 .preview-footer #status{white-space:normal}
 .metrics{grid-column:2;display:flex;align-items:center;gap:clamp(8px,1.1vw,18px);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
@@ -210,7 +212,7 @@ button:disabled{opacity:.34;cursor:default}
 #paragraph button{color:var(--hint);padding-block:3px}
 #paragraph button[aria-pressed=true]{box-shadow:inset 0 -1px currentColor;color:var(--ink)}
 .panel .hint{line-height:1.5}
-.spacing-note{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.spacing-note{display:flex;align-items:center;justify-content:flex-end}
 #join{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--ink);min-height:28px}
 #join svg{width:24px;flex:none}
 #toast{white-space:normal;width:max-content;text-align:center}
@@ -438,7 +440,10 @@ html[lang=en] .brand{flex:none}
  <section class="stage" aria-label="标题编辑" data-en-label="Edit title">
   <div class="stat">
    <h2 id="identity"><i id="number"></i><span id="current"></span></h2>
-   <button id="focus" aria-label="全屏预览" title="全屏预览" data-en-label="Fullscreen preview" data-en-title="Fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg></button>
+   <div class="preview-actions">
+    <button id="reset" data-en="Reset settings">重置参数</button>
+    <button id="focus" aria-label="全屏预览" title="全屏预览" data-en-label="Fullscreen preview" data-en-title="Fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg></button>
+   </div>
   </div>
   <div id="painting">
    <div id="paper">
@@ -464,7 +469,7 @@ html[lang=en] .brand{flex:none}
    <div id="choices"></div>
   </section>
   <section class="panel" aria-label="混排和调整" data-en-label="Mix and adjust">
-   <div class="row"><h2><i class="italic">II.</i> <span data-en="Style mixing">风格混合</span></h2><button id="reset" data-en="Reset settings">重置参数</button></div>
+   <div class="row"><h2><i class="italic">II.</i> <span data-en="Style mixing">风格混合</span></h2></div>
    <button id="mix" class="mark" aria-label="重新混合风格" data-en-label="Shuffle styles" title="每次点击都重新组合笔法，保留排版参数" data-en-title="Shuffle styles while keeping the layout and spacing">
     <span class="mix-action">
      <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
@@ -477,11 +482,10 @@ html[lang=en] .brand{flex:none}
    </button>
    <div class="controls playback"><button id="play" class="play" aria-pressed="false">播放</button><input id="morph" aria-label="四种排列连续变化" data-en-label="Blend between four layouts" type="range" min="0" max="300" step="1" value="0"><output for="morph" id="phase"></output></div>
    <div class="controls"><label for="mass" data-en="Weight">笔重</label><input id="mass" type="range" min="10" max="145" step="1" value="100"><output for="mass" id="weight"></output></div>
-   <div class="controls"><label for="space" data-en="Tracking">字距</label><input id="space" type="range" step="1" value="0" aria-describedby="gap-help"><output for="space" id="interval"></output></div>
+   <div class="controls"><label for="space" data-en="Tracking">字距</label><input id="space" type="range" step="1" value="0"><output for="space" id="interval"></output></div>
    <div id="paragraph" role="group" aria-label="多行对齐" data-en-label="Text alignment" hidden><span data-en="Alignment">对齐</span><button data-align="left" data-en="Left">左对齐</button><button data-align="center" data-en="Center">居中</button><button data-align="right" data-en="Right">右对齐</button></div>
    <div class="controls" id="leading-control" hidden><label for="leading" data-en="Leading">行距</label><input id="leading" type="range" min="0" max="300" value="62"><output for="leading" id="linevalue"></output></div>
    <div class="hint spacing-note">
-    <span id="gap-help" data-en="Below −60, neighboring circles can overlap.">字距小于 −60 时，相邻字符的圆可以重叠。</span>
     <button id="join" title="全部切换为轮廓，字距设为 −90" data-en-title="Apply Outline to all characters and set tracking to −90">
      <svg viewBox="0 0 26 16" aria-hidden="true"><path d="M13 4.4a6.9 6.9 0 1 0 0 7.2a6.9 6.9 0 1 0 0-7.2Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg><span data-en="Join outlines">轮廓连字</span>
     </button>
@@ -2728,7 +2732,8 @@ const TitleDownloads=((T,C,G,Animation)=>{
     const mark=s.kind==='edit'?'逐字混排':'混排'
     $('number').textContent=same?'0'+(ix+1)+'　'+T.labels[ix]:'Mix'
     const rowName=s.row===rounded?layoutName(rounded):layoutName(Math.floor(s.row))+' ↔ '+layoutName(Math.ceil(s.row))
-    $('current').textContent=t((same?T.modes[ix]:mark)+'　/　','/ ')+rowName
+    const styleCaption=t(same?T.modes[ix]:mark,'')
+    $('current').textContent=s.row===0?styleCaption:styleCaption+t('　/　','/ ')+rowName
     $('morph').value=Math.round(s.row*100)
     $('phase').textContent=(1+s.row).toFixed(2)
     rows.forEach((b,i)=>b.classList.toggle('active',s.row===i))
