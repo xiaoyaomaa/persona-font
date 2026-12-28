@@ -176,7 +176,8 @@ button#theme{display:flex;gap:7px;align-items:center}
 .metric{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .metric svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--hint)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-#work{display:grid;grid-template-columns:1.23fr 1fr;gap:6.3vw;padding-bottom:2.5vw}
+:root{--panel-columns:minmax(0,1.23fr) minmax(0,1fr);--panel-gap:6.3vw}
+#work{display:grid;grid-template-columns:var(--panel-columns);gap:var(--panel-gap);padding-bottom:2.5vw}
 section.panel{border-top:1px solid var(--ink);padding-top:13px}
 .panel h2{font-size:15px;display:flex;align-items:baseline;gap:12px}
 #choices{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:4px .58vw;text-align:center;align-items:center;margin:14px 0 0 -4px}
@@ -231,8 +232,8 @@ body.focus #painting{width:100%;margin:0;min-height:0}
 body.focus #paper{--max-h:85dvh}
 #exit{display:none;position:fixed;top:16px;right:var(--pad);background:var(--bg)}
 body.focus #exit{display:grid}
-@media(min-width:1850px){#work{grid-template-columns:1.12fr 1fr;gap:8vw}.controls{padding:21px 0}#choices{margin-top:24px;row-gap:8px}.mark{margin:28px 0;padding-block:15px}}
-@media(max-width:1080px){#work{gap:4vw}.hint,.stat{font-size:12px}.panel h2{font-size:14px}.mark{padding-block:10px}.controls{padding:13px 0}.cell{height:61px}.controls,.controls.playback{gap:12px}.row{gap:8px}#choices{grid-template-columns:36px repeat(6,1fr);column-gap:3px}}
+@media(min-width:1850px){:root{--panel-columns:minmax(0,1.12fr) minmax(0,1fr);--panel-gap:8vw}.controls{padding:21px 0}#choices{margin-top:24px;row-gap:8px}.mark{margin:28px 0;padding-block:15px}}
+@media(max-width:1080px){:root{--panel-gap:4vw}.hint,.stat{font-size:12px}.panel h2{font-size:14px}.mark{padding-block:10px}.controls{padding:13px 0}.cell{height:61px}.controls,.controls.playback{gap:12px}.row{gap:8px}#choices{grid-template-columns:36px repeat(6,1fr);column-gap:3px}}
 @media(max-width:870px){
  #work{grid-template-columns:1fr;gap:24px;padding-bottom:30px}
  #choices{grid-template-columns:42px repeat(6,1fr);column-gap:1vw}
@@ -454,9 +455,18 @@ html[lang=en] .brand{flex:none}
 footer a{white-space:nowrap}
 .license-arrow{font-family:"Nova Mono","Arial",sans-serif;font-variant-emoji:text}
 .rowname{padding-left:0}
+.layout-heading,.layout-title{display:flex;align-items:baseline;gap:9px}
+.layout-heading{justify-content:space-between}
+@media(max-width:870px){
+ #seeall summary{display:grid;grid-template-columns:auto 1fr auto}
+ #seeall .layout-heading{display:contents}
+ #seeall .hint{grid-column:3;grid-row:1}
+ #seeall summary::after{grid-column:2;grid-row:1;margin-left:0;justify-self:start}
+}
+@media(max-width:395px){#seeall .hint{font-size:11px}}
 @media(min-width:871px){
- #seeall summary{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.25fr) auto}
- html[lang=en] .panel h2,html[lang=en] #seeall summary>span:first-of-type{font-size:21px;line-height:1}
+ #seeall summary{display:grid;grid-template-columns:var(--panel-columns);column-gap:var(--panel-gap)}
+ html[lang=en] .panel h2,html[lang=en] #seeall .layout-title{font-size:21px;line-height:1}
 }
 @container (min-width:670px){
  html[lang=en] .colname:not(:first-of-type){font-size:clamp(14px,2.2cqw,16px);line-height:18.2px}
@@ -615,7 +625,7 @@ footer a{white-space:nowrap}
    </div>
   </section>
  </div>
- <details id="seeall"><summary><i class="italic">iii.</i> <span data-en="Layout View">排列视图</span><span class="hint" data-en="Click to Apply">点击应用</span></summary><div id="wall"></div></details>
+ <details id="seeall" open><summary><span class="layout-heading"><span class="layout-title"><i class="italic">iii.</i> <span data-en="Layout View">排列视图</span></span><span class="hint" data-en="Click to Apply">点击应用</span></span></summary><div id="wall"></div></details>
 </main>
 <footer>
  <span>© 2026 XIAOYAOMA · PERSONA.FONT</span>
