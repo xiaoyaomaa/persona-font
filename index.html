@@ -1889,7 +1889,7 @@ const Specimen=((T)=>{
  function atlas(black=false){
   const fg=black?paper:ink, bg=black?'#000000':paper
   let d=rect(0,0,2900,2020,bg)
-  let names=['Regular','Offset','Variable','Drift']
+  let names=['Regular','Offset','Variable','Freeform']
   d+=tag(50,58,'PERSONA','start',fg,false,22)+tag(198,58,'100 circles','start',fg,true,28)
   d+=tag(2850,58,'XIAOYAOMA','end',fg,false,20)
   for(let k=0;k<4;k++){
@@ -2466,7 +2466,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
   const $=id=>document.getElementById(id)
   const {t}=StudioLanguage
   const modeName=i=>t(T.modes[i],T.labels[i])
-  const layouts=['Regular','Offset','Variable','Drift']
+  const layouts=['Regular','Offset','Variable','Freeform']
   const layoutName=i=>t(T.layouts[i],layouts[i])
   const plural=(n,name)=>n+' '+name+(n===1?'':'s')
   const click=(id,fn)=>$(id).addEventListener('click',fn)
@@ -2551,7 +2551,7 @@ const TitleDownloads=((T,C,G,Animation)=>{
     })
     rows.forEach((b,i)=>{
       const name=layoutName(i)
-      caption(b,name,['Grid','Shift','Size','Drift'][i])
+      caption(b,name,['Grid','Shift','Size','Freeform'][i])
       b.title=t('保留笔法，切换为'+name,'Switch to '+name+' and keep the styles')
     })
     patches.forEach((b,i)=>{
