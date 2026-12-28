@@ -285,11 +285,14 @@ button:disabled{opacity:.34;cursor:default}
 .brand{white-space:nowrap}
 #composer{border-bottom:1px solid var(--line)}
 .entry,.tools,.toggle,.keys-head,.set-row,.key-helpers{display:flex;align-items:center}
-.entry{gap:clamp(14px,2.35vw,52px);min-height:60px}
+.entry{gap:clamp(14px,2.35vw,52px);min-height:60px;padding-block:10px}
 .entry>label{flex:none;color:var(--hint);font-size:13px;white-space:nowrap}
 .tools{gap:clamp(14px,1.7vw,35px);white-space:nowrap;font-size:13px}
-.line-input{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;position:relative;padding:12px 0}
-.line-input:focus-within:after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--ink)}
+.line-input{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;min-height:44px;padding:5px 10px;background:var(--sel);border:1px solid var(--hint)}
+.edit-field{display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:text}
+.edit-field svg{width:17px;height:17px;flex:none;color:var(--hint)}
+.line-input:hover,.line-input:focus-within{border-color:var(--ink)}
+.line-input:focus-within{box-shadow:inset 0 0 0 1px var(--ink)}
 #text{min-width:0;flex:1 1 0%;background:transparent;color:inherit;border:0;outline:0;resize:none;display:block;padding:0;margin:0;height:28px;min-height:28px;max-height:112px;line-height:28px;font-family:inherit;font-weight:400;font-size:clamp(18px,1.45vw,24px);letter-spacing:-.025em;border-radius:0;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
 #text::placeholder{font-size:15px;color:var(--hint);letter-spacing:0}
 #clear{color:var(--hint);height:28px;width:24px;flex:none;font:300 22px/1 Arial,sans-serif}
@@ -329,7 +332,7 @@ button:disabled{opacity:.34;cursor:default}
 body.has-lines .stage{position:static}
 body.focus #exit{z-index:4}
 @media(min-width:871px) and (min-aspect-ratio:16/10){
- .entry{min-height:49px}.line-input{padding:9px 0}
+ .entry{min-height:49px}
  .stage{padding-top:1vw}
 }
 @media(max-width:870px){
@@ -341,7 +344,8 @@ body.focus #exit{z-index:4}
  #paragraph{gap:16px}
 }
 @media(max-width:620px){
- .entry>label{font-size:12px}.entry{gap:10px;min-height:50px}
+ .entry>label{font-size:12px}.entry{display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+ .entry>label{grid-area:1/1}.entry .tools{grid-area:1/2}.entry .line-input{grid-column:1/-1}
  .tools{gap:11px;font-size:12px}
  #text{font-size:17px;line-height:25px;min-height:25px;max-height:75px}
  #text::placeholder{font-size:13px}
@@ -453,6 +457,8 @@ html[lang=en] .brand{flex:none}
 .panel h2,#seeall summary{gap:9px}
 .panel:nth-child(2) h2{gap:8px}
 footer a{white-space:nowrap}
+.font-credit{flex-basis:100%;margin:3px 0 0;line-height:1.65}
+.font-credit a{text-decoration:underline;text-underline-offset:3px}
 .license-arrow{font-family:"Nova Mono","Arial",sans-serif;font-variant-emoji:text}
 .rowname{padding-left:0}
 .layout-heading,.layout-title{display:flex;align-items:baseline;gap:9px}
@@ -545,9 +551,12 @@ footer a{white-space:nowrap}
 <main>
  <section id="composer" aria-label="自定义文字" data-en-label="Your text">
   <div class="entry">
-   <label for="text"><span data-en="Text">输入</span><span class="long" data-en="">文字</span></label>
+   <label for="text" data-en="Edit text">编辑文字</label>
    <div class="line-input">
-    <textarea id="text" aria-label="输入文字和符号" data-en-label="Enter text or symbols" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="输入文字或符号" data-en-placeholder="Enter text or symbols">PERSONA</textarea>
+    <label class="edit-field" for="text">
+     <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="m3 13-.7 4.5 4.5-.8L17 6.5 13.5 3zM11.5 5l3.5 3.5"/></svg>
+     <textarea id="text" aria-label="输入文字和符号" data-en-label="Enter text or symbols" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="输入文字或符号" data-en-placeholder="Enter text or symbols">PERSONA</textarea>
+    </label>
     <button id="clear" aria-label="清空文字" data-en-label="Clear text" title="清空文字" data-en-title="Clear text">×</button>
    </div>
    <div class="tools">
@@ -630,6 +639,7 @@ footer a{white-space:nowrap}
 <footer>
  <span>© 2026 XIAOYAOMA · PERSONA.FONT</span>
  <a href="mailto:xiaoyaomaaa@outlook.com"><span data-en="Usage &amp; licensing enquiries">使用与授权咨询</span> <span class="license-arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+ <p class="font-credit"><span data-en="Interface type">界面字体</span> · <a href="https://fonts.google.com/specimen/Nova+Mono">Nova Mono</a> — Wojciech Kalinowski · <a href="https://github.com/google/fonts/blob/main/ofl/novamono/OFL.txt">SIL OFL 1.1</a><br><span data-en="Chinese text uses system fonts, including PingFang SC on Apple devices.">中文使用系统字体，Apple 设备上使用苹方。</span></p>
 </footer>
 <button id="exit" aria-label="退出全屏预览" title="退出全屏预览" data-en-label="Exit fullscreen preview" data-en-title="Exit fullscreen preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"/></svg></button>
 <div id="rendering" role="group" aria-label="动画导出进度" data-en-label="Animation export progress" hidden>
