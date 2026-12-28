@@ -459,6 +459,10 @@ html[lang=en] .brand{flex:none}
 footer a{white-space:nowrap}
 .font-credit{flex-basis:100%;margin:3px 0 0;line-height:1.65}
 .font-credit a{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:871px){
+ footer{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:baseline}
+ .font-credit{margin:0;text-align:right}
+}
 .license-arrow{font-family:"Nova Mono","Arial",sans-serif;font-variant-emoji:text}
 .rowname{padding-left:0}
 .layout-heading,.layout-title{display:flex;align-items:baseline;gap:9px}
